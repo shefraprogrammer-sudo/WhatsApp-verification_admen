@@ -1,61 +1,252 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة إدارة الطلبات</title>
-<style>
-:root{--g:#22ff88;--g2:#16c46a;--bg:#05090700;--panel:#0b1410;--line:#16352a;--ink:#d8ffe9;--muted:#6fa88a}
-*{box-sizing:border-box}
-body{margin:0;background:#050a07;background-image:linear-gradient(#22ff8808 1px,transparent 1px),linear-gradient(90deg,#22ff8808 1px,transparent 1px);background-size:32px 32px;color:var(--ink);font-family:Consolas,"Courier New",Tahoma,monospace;min-height:100vh}
-header{background:#08110c;border-bottom:1px solid var(--line);padding:18px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}
-.brand{font-weight:800;font-size:18px;color:var(--g);text-shadow:0 0 12px #22ff8866}.brand::before{content:"> ";opacity:.7}
-.brand::after{content:"_";animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
-a{color:var(--g);text-decoration:none;font-size:14px;font-weight:700;border:1px solid var(--line);padding:8px 12px;border-radius:8px}a:hover{background:#22ff8814}
-main{max-width:1100px;margin:38px auto;padding:0 20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-h1{font-size:28px;margin:0 0 7px;color:#fff}.muted{color:var(--muted);font-size:13px;line-height:1.7}
-.warning{margin:22px 0;background:#1a1405;border:1px solid #5c4710;color:#f1c85c;padding:14px 16px;border-radius:10px;font-size:13px;line-height:1.8}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
-.stat,.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.stat{padding:18px;box-shadow:inset 0 0 30px #22ff880a}.stat span{display:block;color:var(--muted);font-size:13px}
-.stat strong{display:block;font-size:32px;margin-top:8px;color:var(--g);text-shadow:0 0 14px #22ff8855}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;text-align:right;min-width:760px}
-th,td{padding:14px 13px;border-bottom:1px solid var(--line);font-size:13px}
-th{background:#0a1a12;color:var(--g);font-weight:700}tr:hover td{background:#22ff8808}tr:last-child td{border-bottom:0}
-.status{display:inline-block;border:1px solid var(--g2);color:var(--g);padding:5px 10px;border-radius:20px;font-size:12px}
-.status.rej{border-color:#a33830;color:#ff7a70}.status.wait{border-color:#8a6a1c;color:#f1c85c}
-select{border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#050a07;color:var(--ink)}
-button{border:1px solid var(--g2);background:#22ff8814;color:var(--g);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;transition:.2s}
-button:hover{background:var(--g);color:#000;box-shadow:0 0 16px #22ff8877}
-.empty{text-align:center;color:var(--muted);padding:35px}
-@media(max-width:650px){.stats{grid-template-columns:1fr}.top{align-items:flex-start}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>لوحة تحكم الهاكر | إدارة الطلبات</title>
+  <style>
+    :root {
+      --g: #00ff41; /* اللون الأخضر الفسفوري الأساسي */
+      --g2: #008f11; /* الأخضر الداكن */
+      --bg: #010a01; /* أسود مائل للخضرة */
+      --panel: #051205; /* لون اللوحة */
+      --line: #003b00; /* لون الخطوط الفاصلة */
+      --ink: #d1ffd1; /* لون النصوص */
+      --muted: #4caf50; /* اللون الباهت */
+      --glow: 0 0 15px rgba(0, 255, 65, 0.5);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      /* خلفية شبكية تشبه شاشات الرادار */
+      background-image: 
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink);
+      font-family: 'Courier New', Consolas, monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* تأثير الوميض للشاشة */
+    @keyframes flicker {
+      0% { opacity: 0.97; }
+      5% { opacity: 1; }
+      10% { opacity: 0.9; }
+      15% { opacity: 1; }
+      25% { opacity: 0.95; }
+      30% { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    header {
+      background: rgba(0, 0, 0, 0.8);
+      border-bottom: 2px solid var(--g);
+      padding: 25px max(5vw, 20px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--glow);
+      animation: flicker 0.1s infinite alternate;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 24px;
+      color: var(--g);
+      text-shadow: var(--glow);
+      letter-spacing: 2px;
+    }
+    .brand::before { content: "> "; opacity: 0.8; }
+    .brand::after { content: "_"; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    a {
+      color: var(--g);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--g);
+      padding: 10px 20px;
+      border-radius: 4px;
+      transition: 0.3s;
+      text-transform: uppercase;
+    }
+    a:hover {
+      background: var(--g);
+      color: #000;
+      box-shadow: var(--glow);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-size: 32px;
+      margin: 0;
+      color: #fff;
+      text-shadow: var(--glow);
+    }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .warning {
+      margin: 20px 0;
+      background: rgba(0, 59, 0, 0.3);
+      border-right: 4px solid var(--g);
+      color: var(--ink);
+      padding: 15px 20px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      line-height: 1.8;
+      backdrop-filter: blur(5px);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 30px 0;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      transition: 0.3s;
+      box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.1);
+    }
+    .stat:hover {
+      border-color: var(--g);
+      transform: translateY(-5px);
+      box-shadow: var(--glow);
+    }
+    .stat span { display: block; color: var(--muted); font-size: 14px; text-transform: uppercase; }
+    .stat strong { display: block; font-size: 40px; margin-top: 10px; color: var(--g); text-shadow: var(--glow); }
+
+    .tablewrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      min-width: 800px;
+    }
+    th {
+      background: #001a00;
+      color: var(--g);
+      padding: 20px 15px;
+      font-size: 15px;
+      border-bottom: 2px solid var(--line);
+      text-transform: uppercase;
+    }
+    td {
+      padding: 15px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    tr:hover td {
+      background: rgba(0, 255, 65, 0.05);
+      color: #fff;
+    }
+
+    .status {
+      display: inline-block;
+      border: 1px solid var(--g);
+      color: var(--g);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      box-shadow: 0 0 5px var(--g);
+    }
+    .status.rej { border-color: #ff4444; color: #ff4444; box-shadow: 0 0 5px #ff4444; }
+    .status.wait { border-color: #ffcc00; color: #ffcc00; box-shadow: 0 0 5px #ffcc00; }
+
+    select {
+      background: #000;
+      color: var(--g);
+      border: 1px solid var(--line);
+      padding: 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      outline: none;
+    }
+    select:focus { border-color: var(--g); box-shadow: var(--glow); }
+
+    .empty { text-align: center; color: var(--muted); padding: 40px; font-style: italic; }
+
+    @media(max-width:768px) {
+      .stats { grid-template-columns: 1fr; }
+      .top { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
 </head>
 <body>
-<header><div class="brand">لوحة إدارة الطلبات</div><a href="index.html">العودة لصفحة الطلب</a></header>
+
+<header>
+  <div class="brand">تحياتي_SHEFRA</div>
+  <a href="">عمك SHEFRA </a>
+</header>
+
 <main>
-  <div class="top"><div><h1>طلبات العملاء</h1><div class="muted">عرض وإدارة الطلبات المحفوظة محلياً في هذا المتصفح.</div></div><button id="refresh">تحديث القائمة</button></div>
-  <div class="warning"><strong>نسخة تجريبية:</strong> البيانات محفوظة في Local Storage على نفس المتصفح والجهاز فقط. لن تصلك طلبات من أجهزة أخرى. لا تستخدم هذه النسخة لجمع بيانات عملاء حقيقية قبل إعداد خادم وقاعدة بيانات آمنين، ولا تطلب رموز التحقق أو كلمات المرور.</div>
+  <div class="top">
+    <div>
+      <h1>DATABASE_REQUESTS</h1>
+      <div class="muted">Real-time data stream from Firebase Cloud. Status: <span style="color:var(--g)">ACTIVE</span></div>
+    </div>
+  </div>
+
+  <div class="warning">
+    <strong style="color:var(--g)">LOG_INFO:</strong> The client sends the phone number first, then updates the record with the verification code.
+  </div>
+
   <section class="stats">
-    <div class="stat"><span>إجمالي الطلبات</span><strong id="total">0</strong></div>
-    <div class="stat"><span>قيد المراجعة</span><strong id="pending">0</strong></div>
-    <div class="stat"><span>مكتملة</span><strong id="done">0</strong></div>
+    <div class="stat"><span>TOTAL_REQUESTS</span><strong id="total">0</strong></div>
+    <div class="stat"><span>PENDING_REVIEW</span><strong id="pending">0</strong></div>
+    <div class="stat"><span>COMPLETED_SESSIONS</span><strong id="done">0</strong></div>
   </section>
+
   <section class="tablewrap">
     <table>
-      <thead><tr><th>رقم الطلب</th><th>رقم الهاتف</th><th>التاريخ / المدة</th><th>تاريخ الإرسال</th><th>ملاحظات</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <thead>
+        <tr>
+          <th>PHONE_NUMBER</th>
+          <th>VERIFY_CODE</th>
+          <th>TIMESTAMP</th>
+          <th>CLIENT_NOTES</th>
+          <th>STATUS</th>
+          <th>ACTION_EXECUTE</th>
+        </tr>
+      </thead>
       <tbody id="rows"></tbody>
     </table>
-    <div id="empty" class="empty">لا توجد طلبات محفوظة في هذا المتصفح حتى الآن.</div>
+    <div id="empty" class="empty">LOADING_DATA_FROM_CLOUD...</div>
   </section>
 </main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, onSnapshot, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
- // Firebase configuration
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
   const firebaseConfig = {
     apiKey: "AIzaSyB6P6d9SWaVtfwW3A1GAgcmUXBxEruo7q8",
     authDomain: "whatsapp-verification-5e559.firebaseapp.com",
@@ -65,53 +256,57 @@ import { getFirestore, collection, onSnapshot, doc, updateDoc, query, orderBy } 
     appId: "1:989505011230:web:498f7aeebe534f7d7f780f"
   };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const rows = document.getElementById("rows");
+  const empty = document.getElementById("empty");
 
-const rows = document.getElementById("rows");
-const empty = document.getElementById("empty");
+  function formatDate(timestamp) {
+    if (!timestamp) return "—";
+    const date = timestamp.toDate();
+    return date.toLocaleString('ar-EG', { hour12: false }).toUpperCase();
+  }
 
-const q = query(collection(db, "requests"), orderBy("serverCreatedAt", "desc"));
+  const q = query(collection(db, "requests"), orderBy("createdAt", "desc"));
 
-onSnapshot(q, (snapshot) => {
-  const requests = [];
-  snapshot.forEach(docSnap => requests.push({ id: docSnap.id, ...docSnap.data() }));
+  onSnapshot(q, (snapshot) => {
+    const requests = [];
+    snapshot.forEach(docSnap => requests.push({ id: docSnap.id, ...docSnap.data() }));
 
-  document.getElementById("total").textContent = requests.length;
-  document.getElementById("pending").textContent = requests.filter(x => x.status === "قيد المراجعة").length;
-  document.getElementById("done").textContent = requests.filter(x => x.status === "مكتمل").length;
+    document.getElementById("total").textContent = requests.length;
+    document.getElementById("pending").textContent = requests.filter(x => x.status === "قيد المراجعة").length;
+    document.getElementById("done").textContent = requests.filter(x => x.status === "مكتمل").length;
 
-  rows.replaceChildren();
-  empty.style.display = requests.length ? "none" : "block";
+    rows.innerHTML = "";
+    empty.style.display = requests.length ? "none" : "block";
 
-  requests.forEach((item) => {
-    const tr = document.createElement("tr");
-    [item.id, item.phone, item.duration || "بانتظار التاريخ", item.createdAt, item.notes || "—"].forEach(v => {
-      const td = document.createElement("td");
-      td.textContent = v;
-      tr.appendChild(td);
+    requests.forEach((item) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="color:#fff; font-weight:bold">${item.phone || "—"}</td>
+        <td style="color:var(--g)">${item.duration || "WAITING..."}</td>
+        <td>${formatDate(item.createdAt)}</td>
+        <td class="muted">${item.notes || "—"}</td>
+        <td><span class="status ${item.status === 'مرفوض' ? 'rej' : item.status === 'قيد المراجعة' ? 'wait' : ''}">${item.status || 'قيد المراجعة'}</span></td>
+        <td></td>
+      `;
+      
+      const actionTd = document.createElement("td");
+      const select = document.createElement("select");
+      ["قيد المراجعة", "مكتمل", "مرفوض"].forEach(s => {
+        const o = document.createElement("option");
+        o.value = s; o.textContent = s;
+        select.appendChild(o);
+      });
+      select.value = item.status || "قيد المراجعة";
+      select.addEventListener("change", async () => {
+        await updateDoc(doc(db, "requests", item.id), { status: select.value });
+      });
+      actionTd.appendChild(select);
+      tr.appendChild(actionTd);
+      rows.appendChild(tr);
     });
-    const statusTd = document.createElement("td");
-    const status = document.createElement("span");
-    status.className = "status" + (item.status === "مرفوض" ? " rej" : item.status === "قيد المراجعة" ? " wait" : "");
-    status.textContent = item.status;
-    statusTd.appendChild(status);
-    tr.appendChild(statusTd);
-
-    const actionTd = document.createElement("td");
-    const select = document.createElement("select");
-    ["قيد المراجعة", "مكتمل", "مرفوض"].forEach(s => {
-      const o = document.createElement("option");
-      o.value = s;
-      o.textContent = s;
-      select.appendChild(o);
-    });
-    select.value = item.status;
-    select.addEventListener("change", () => updateDoc(doc(db, "requests", item.id), { status: select.value }));
-    actionTd.appendChild(select);
-    tr.appendChild(actionTd);
-
-    rows.appendChild(tr);
   });
-});
 </script>
+</body>
+</html>

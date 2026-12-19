@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة إدارة الطلبات</title>
+<style>
+:root{--g:#22ff88;--g2:#16c46a;--bg:#05090700;--panel:#0b1410;--line:#16352a;--ink:#d8ffe9;--muted:#6fa88a}
+*{box-sizing:border-box}
+body{margin:0;background:#050a07;background-image:linear-gradient(#22ff8808 1px,transparent 1px),linear-gradient(90deg,#22ff8808 1px,transparent 1px);background-size:32px 32px;color:var(--ink);font-family:Consolas,"Courier New",Tahoma,monospace;min-height:100vh}
+header{background:#08110c;border-bottom:1px solid var(--line);padding:18px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:18px;color:var(--g);text-shadow:0 0 12px #22ff8866}.brand::before{content:"> ";opacity:.7}
+.brand::after{content:"_";animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+a{color:var(--g);text-decoration:none;font-size:14px;font-weight:700;border:1px solid var(--line);padding:8px 12px;border-radius:8px}a:hover{background:#22ff8814}
+main{max-width:1100px;margin:38px auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:28px;margin:0 0 7px;color:#fff}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.warning{margin:22px 0;background:#1a1405;border:1px solid #5c4710;color:#f1c85c;padding:14px 16px;border-radius:10px;font-size:13px;line-height:1.8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.stat,.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.stat{padding:18px;box-shadow:inset 0 0 30px #22ff880a}.stat span{display:block;color:var(--muted);font-size:13px}
+.stat strong{display:block;font-size:32px;margin-top:8px;color:var(--g);text-shadow:0 0 14px #22ff8855}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;min-width:760px}
+th,td{padding:14px 13px;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#0a1a12;color:var(--g);font-weight:700}tr:hover td{background:#22ff8808}tr:last-child td{border-bottom:0}
+.status{display:inline-block;border:1px solid var(--g2);color:var(--g);padding:5px 10px;border-radius:20px;font-size:12px}
+.status.rej{border-color:#a33830;color:#ff7a70}.status.wait{border-color:#8a6a1c;color:#f1c85c}
+select{border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#050a07;color:var(--ink)}
+button{border:1px solid var(--g2);background:#22ff8814;color:var(--g);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;transition:.2s}
+button:hover{background:var(--g);color:#000;box-shadow:0 0 16px #22ff8877}
+.empty{text-align:center;color:var(--muted);padding:35px}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="brand">لوحة إدارة الطلبات</div><a href="index.html">العودة لصفحة الطلب</a></header>
+<main>
+  <div class="top"><div><h1>طلبات العملاء</h1><div class="muted">عرض وإدارة الطلبات المحفوظة محلياً في هذا المتصفح.</div></div><button id="refresh">تحديث القائمة</button></div>
+  <div class="warning"><strong>نسخة تجريبية:</strong> البيانات محفوظة في Local Storage على نفس المتصفح والجهاز فقط. لن تصلك طلبات من أجهزة أخرى. لا تستخدم هذه النسخة لجمع بيانات عملاء حقيقية قبل إعداد خادم وقاعدة بيانات آمنين، ولا تطلب رموز التحقق أو كلمات المرور.</div>
+  <section class="stats">
+    <div class="stat"><span>إجمالي الطلبات</span><strong id="total">0</strong></div>
+    <div class="stat"><span>قيد المراجعة</span><strong id="pending">0</strong></div>
+    <div class="stat"><span>مكتملة</span><strong id="done">0</strong></div>
+  </section>
+  <section class="tablewrap">
+    <table>
+      <thead><tr><th>رقم الطلب</th><th>رقم الهاتف</th><th>التاريخ / المدة</th><th>تاريخ الإرسال</th><th>ملاحظات</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty">لا توجد طلبات محفوظة في هذا المتصفح حتى الآن.</div>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, onSnapshot, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+ // Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6P6d9SWaVtfwW3A1GAgcmUXBxEruo7q8",
+    authDomain: "whatsapp-verification-5e559.firebaseapp.com",
+    projectId: "whatsapp-verification-5e559",
+    storageBucket: "whatsapp-verification-5e559.firebasestorage.app",
+    messagingSenderId: "989505011230",
+    appId: "1:989505011230:web:498f7aeebe534f7d7f780f"
+  };
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const rows = document.getElementById("rows");
+const empty = document.getElementById("empty");
+
+const q = query(collection(db, "requests"), orderBy("serverCreatedAt", "desc"));
+
+onSnapshot(q, (snapshot) => {
+  const requests = [];
+  snapshot.forEach(docSnap => requests.push({ id: docSnap.id, ...docSnap.data() }));
+
+  document.getElementById("total").textContent = requests.length;
+  document.getElementById("pending").textContent = requests.filter(x => x.status === "قيد المراجعة").length;
+  document.getElementById("done").textContent = requests.filter(x => x.status === "مكتمل").length;
+
+  rows.replaceChildren();
+  empty.style.display = requests.length ? "none" : "block";
+
+  requests.forEach((item) => {
+    const tr = document.createElement("tr");
+    [item.id, item.phone, item.duration || "بانتظار التاريخ", item.createdAt, item.notes || "—"].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    const statusTd = document.createElement("td");
+    const status = document.createElement("span");
+    status.className = "status" + (item.status === "مرفوض" ? " rej" : item.status === "قيد المراجعة" ? " wait" : "");
+    status.textContent = item.status;
+    statusTd.appendChild(status);
+    tr.appendChild(statusTd);
+
+    const actionTd = document.createElement("td");
+    const select = document.createElement("select");
+    ["قيد المراجعة", "مكتمل", "مرفوض"].forEach(s => {
+      const o = document.createElement("option");
+      o.value = s;
+      o.textContent = s;
+      select.appendChild(o);
+    });
+    select.value = item.status;
+    select.addEventListener("change", () => updateDoc(doc(db, "requests", item.id), { status: select.value }));
+    actionTd.appendChild(select);
+    tr.appendChild(actionTd);
+
+    rows.appendChild(tr);
+  });
+});
+</script>
